@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ireland Jobs &amp; Pay Monitor · Anissa Tri Lahitani</title>
+  <meta name="description" content="Which Irish sectors recovered jobs after 2019, and where real weekly pay still lags. Built from CSO EHQ03 and CPI by Anissa Tri Lahitani.">
+  <link rel="icon" href="assets/chart-line.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=IBM+Plex+Mono:wght@500&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the monitor</a>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="mark"><img src="assets/chart-line.svg" alt=""></div>
+        <div>
+          <b><span class="desk-only">Ireland Jobs &amp; Pay Monitor</span><span class="mob-only">Ireland Jobs &amp; Pay</span></b>
+          <span class="subline"><span class="desk-only">Anissa Tri Lahitani · CSO EHQ03 and CPI</span><span class="mob-only">Anissa Tri Lahitani · CSO</span></span>
+        </div>
+      </div>
+      <div class="stamp-block">
+        <div class="meta" id="stamp">Labour 2026Q3<br>Real pay 2025Q4 · baseline 2019Q4<br>Checking CSO for a newer release…</div>
+        <button class="ghost" type="button" id="refreshLive">Check CSO now</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div>
+          <h1>Jobs came back. Real pay did not, everywhere.</h1>
+          <p class="lede" id="lede">From 2019Q4 to 2025Q4, employment across all sectors rose 19.4% and real weekly pay rose 4.6%. Four sectors added jobs while real weekly earnings still fell: real estate, transport, construction and public administration.</p>
+        </div>
+        <aside class="note">
+          <b>How to read this</b>
+          Real weekly pay is average weekly earnings divided by CPI, in 2019Q4 euro. A sector is lagging when employment is above 2019Q4 and real weekly pay is still below it.
+        </aside>
+      </section>
+
+      <section class="kpis" id="kpis" aria-label="National headline figures"></section>
+
+      <section class="panel lag-panel" aria-labelledby="lag-title">
+        <h2 id="lag-title">Lagging sectors</h2>
+        <p class="sub">Jobs above 2019Q4, real weekly pay still below it.</p>
+        <div id="lagList"></div>
+      </section>
+
+      <section class="grid">
+        <article class="panel map-panel">
+          <h2>Recovery map</h2>
+          <p class="sub">Each point is a NACE sector. Right means more jobs than 2019Q4. Up means higher real weekly pay.</p>
+          <div class="toolbar" role="group" aria-label="Filter the recovery map">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">All sectors</button>
+            <button class="chip" type="button" data-filter="lag" aria-pressed="false">Jobs up, pay down</button>
+            <button class="chip" type="button" data-filter="both" aria-pressed="false">Jobs and pay up</button>
+          </div>
+          <svg class="chart" id="scatter" viewBox="0 0 720 340" role="img" aria-label="Job change versus real pay change by sector"></svg>
+          <div class="legend">
+            <span class="item" data-tone="lag"><i class="sw"></i><span>Jobs up, real pay down</span></span>
+            <span class="item" data-tone="ok"><i class="sw"></i><span>Jobs and real pay up</span></span>
+            <span class="item" data-tone="mix"><i class="sw"></i><span>Jobs down</span></span>
+          </div>
+        </article>
+        <article class="panel detail" id="detail" aria-live="polite"></article>
+      </section>
+
+      <section class="panel trend-panel">
+        <h2 id="trendTitle">Construction since 2008</h2>
+        <p class="sub" id="trendSub">Index, 2019Q4 = 100. Employment runs to 2026Q3. Real pay runs to 2025Q4.</p>
+        <div class="sector-picker">
+          <label class="sub" for="sectorSelect">Inspect another sector</label>
+          <select class="sector-select" id="sectorSelect"></select>
+        </div>
+        <div class="toolbar sector-chips" id="sectorChips" role="group" aria-label="Choose a sector for the trend chart"></div>
+        <svg class="chart" id="trend" viewBox="0 0 1280 220" role="img" aria-label="Employment and real pay index"></svg>
+        <div class="legend">
+          <span class="item" data-tone="ok"><i class="sw"></i><span>Employment index</span></span>
+          <span class="item" data-tone="lag"><i class="sw"></i><span>Real weekly pay index</span></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Sector table</h2>
+        <p class="sub" id="tableSub">All 16 NACE sectors, 2019Q4 to 2025Q4. Lagging rows are highlighted. Click a row to inspect the sector.</p>
+        <div class="table-tools">
+          <p class="sub" id="tableHint">Sorted with lagging sectors first.</p>
+          <button class="ghost" type="button" id="downloadCsv">Download CSV</button>
+        </div>
+        <div class="table-wrap">
+          <div class="head" role="row">
+            <button type="button" data-sort="short">Sector</button>
+            <button type="button" data-sort="jobsNow">Employment</button>
+            <button type="button" data-sort="jobChg">Jobs vs 2019Q4</button>
+            <button type="button" data-sort="weeklyNow">Weekly pay</button>
+            <button type="button" data-sort="realNow">Real pay</button>
+            <button type="button" data-sort="status">Status</button>
+          </div>
+          <div id="rows"></div>
+        </div>
+      </section>
+
+      <section class="panel methods" id="methods">
+        <h2>Methods, sources and limits</h2>
+        <div class="methods-grid">
+          <div>
+            <h3>Question</h3>
+            <p>After the post-2019 recovery, which Irish sectors added jobs while a typical weekly wage still bought less than it did in 2019Q4?</p>
+            <h3 style="margin-top:14px">Data</h3>
+            <ul>
+              <li><a href="https://data.cso.ie/table/EHQ03">CSO EHQ03</a>: quarterly employment, average weekly and hourly earnings, and paid hours, all employees, NACE Rev. 2.</li>
+              <li><a href="https://data.cso.ie/table/CPM20" id="cpiLink">CSO CPM20</a>: Consumer Price Index, all items. The saved extract used the archived CPM01 table.</li>
+              <li>Licence: Creative Commons Attribution 4.0. Figures on this page are taken from the published tables, not estimated.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Method</h3>
+            <ul>
+              <li>Keep the 16 NACE sectors plus the national total for all employees.</li>
+              <li>Average monthly CPI into quarters. Real weekly pay = nominal weekly earnings × (CPI in 2019Q4 ÷ CPI in that quarter).</li>
+              <li id="methodCompare">Compare 2019Q4 with 2025Q4, the latest quarter that has both labour data and CPI. Labour itself runs to 2026Q3.</li>
+              <li>A sector is lagging when employment is higher than 2019Q4 and real weekly pay is lower.</li>
+            </ul>
+            <h3 style="margin-top:14px">Limits</h3>
+            <ul>
+              <li id="methodCpi">CPI on this extract ends in December 2025, so real-pay comparisons stop at 2025Q4.</li>
+              <li id="liveNote">Open this monitor through the local server to pull the latest CSO release. The saved extract stays on screen if the live check cannot run.</li>
+              <li>These are average earnings, not medians. Hours differ by sector, so weekly pay is not the same as hourly pay.</li>
+              <li>Small sectors such as mining and real estate move more from quarter to quarter.</li>
+              <li>EHQ03 covers employees. It does not describe self-employed work.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:16px">Portfolio case study by Anissa Tri Lahitani, MSc Data &amp; Computational Science, University College Dublin. The saved extract is prepared by <code>prepare_data.py</code>. When the page is served locally, it also checks the live CSO tables and updates the figures if a newer release is published.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span class="sources">
+        <img src="assets/cso-mark.png" alt="Central Statistics Office" width="20" height="20">
+        <span id="footerSources">Sources: <a href="https://data.cso.ie/table/EHQ03">CSO EHQ03</a> and <a href="https://data.cso.ie/table/CPM01">CSO CPM01</a>, CC BY 4.0. Real pay uses CPI through December 2025.</span>
+      </span>
+      <span>Designed by Anissa Tri Lahitani</span>
+    </footer>
+  </div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
